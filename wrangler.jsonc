@@ -20,7 +20,7 @@
   "vars": {
     "ENABLE_PROVIDER_REQUESTS": "true",
     "OPENAI_MODEL": "",
-    "SERP_DAILY_LIMIT": "5",
+    "SERP_DAILY_LIMIT": "10",
     "AI_DAILY_LIMIT": "0",
     "DUFFEL_DAILY_LIMIT": "0"
   }
