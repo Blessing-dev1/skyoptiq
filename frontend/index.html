@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>SkyBas — Flight Search + AI Trip Optimizer</title>
+<title>SkyOptiq by NocBridge — AI Flight Search &amp; Trip Optimizer</title>
+<meta name="description" content="Compare provider-reported airfare, optimize flights around your preferences and explore AI-powered trip planning. SkyOptiq by NocBridge.">
+<link rel="icon" href="favicon.png">
+<script src="config.js"></script>
+<script src="client-core.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -299,6 +303,15 @@ canvas{display:block;}
 .booking-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.booking-primary,.booking-secondary{border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}.booking-primary{border:0;background:var(--boeing-blue);color:#fff}.booking-primary:disabled{opacity:.55}.booking-secondary{border:1px solid var(--border2);background:#fff}.booking-alert{padding:11px 13px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;margin:12px 0}.booking-success{padding:18px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:14px;text-align:center}.booking-ref{font:700 24px 'Space Mono',monospace;color:#047857;margin:8px 0}.duffel-book-btn{width:100%;margin-top:8px;background:#0f766e;border:0;border-radius:10px;padding:8px 0;color:#fff;font-weight:700;cursor:pointer}
 @media(max-width:700px){.booking-summary-grid,.booking-fields{grid-template-columns:1fr}}
 
+
+/* SkyOptiq by NocBridge refresh */
+:root{--boeing-blue:#087d96;--boeing-blue-hover:#086b80;--boeing-blue-soft:rgba(31,158,164,.16);--boeing-blue-dim:rgba(31,158,164,.08);--nav-bg:#0b2439;--hero-bg:#0c263c;--hero-bg-2:#0b2032;}
+.brand-stack{display:grid;gap:0}.brand-text{font-family:'DM Sans',sans-serif;font-size:20px;letter-spacing:-.045em;line-height:1.15}.brand-text span{color:#5ce1cc}.brand-by{color:#b8d7e3;font-size:10px;font-weight:600;text-decoration:none;line-height:1.4}.brand-by:hover{text-decoration:underline}.live-indicator{color:#b7dbe1;font-size:11px;white-space:normal}
+.travel-intro{padding:clamp(24px,4.2vw,54px) max(22px,calc((100vw - 1320px)/2));display:flex;align-items:flex-end;justify-content:space-between;gap:22px;background:linear-gradient(110deg,#0c263c,#164e5b);color:#fff}
+.travel-eyebrow{font-size:11px;font-weight:650;color:#83e0d2;text-transform:uppercase;letter-spacing:.12em}.travel-intro h1{font-size:clamp(31px,4vw,52px);font-weight:700;letter-spacing:-.055em;line-height:1.2;margin:7px 0}.travel-intro p:not(.travel-eyebrow){color:#c8e2e5;font-size:15px;max-width:650px}.sample-search{white-space:nowrap;color:#d6f8f3;background:#ffffff12;border:1px solid #a2ded266;border-radius:9px;padding:12px 15px;cursor:pointer;font-family:inherit;font-weight:650}.sample-search:hover,.sample-search:focus-visible{background:#ffffff24}
+.test-notice{background:#edf9f6;border-block:1px solid #c6e9df;padding:10px max(22px,calc((100vw - 1320px)/2));color:#25594f;font-size:12px;line-height:1.5}
+@media(max-width:680px){.travel-intro{align-items:flex-start;flex-direction:column;gap:14px}.brand-by{font-size:9px}.live-indicator{font-size:10px;max-width:120px}}
+.brand-icon.nocbridge-logo,.footer-logo-icon.nocbridge-logo{width:76px;height:44px;padding:3px;object-fit:contain;background:#fff;border-radius:7px;flex-shrink:0;display:block}.footer-logo-icon.nocbridge-logo{width:68px;height:42px}@media(max-width:520px){.brand-icon.nocbridge-logo{width:62px;height:36px}.brand-text{font-size:17px}}
 </style>
 </head>
 <body>
@@ -306,8 +319,8 @@ canvas{display:block;}
 <nav class="topbar">
   <div class="topbar-left">
     <div class="brand">
-      <div class="brand-icon">✈</div>
-      <div class="brand-text">Sky<span>Bas</span></div>
+      <img class="brand-icon nocbridge-logo" src="logo.png" alt="NocBridge"/>
+      <div class="brand-stack"><div class="brand-text">Sky<span>Optiq</span></div><a href="https://nocbridge.com/" target="_blank" rel="noopener" class="brand-by">by NocBridge ↗</a></div>
     </div>
   </div>
   <div class="topbar-center">
@@ -316,11 +329,16 @@ canvas{display:block;}
     <button class="nav-link" onclick="switchView('analytics',this)">Analytics</button>
   </div>
   <div class="topbar-right">
-    <span class="live-indicator"><span class="live-dot"></span>Live</span>
+    <span class="live-indicator" id="apiState" role="status">Checking connection…</span>
   </div>
 </nav>
 
 <div id="view-search">
+  <section class="travel-intro">
+    <div><p class="travel-eyebrow">SkyOptiq by NocBridge</p><h1>Find your better flight.</h1><p>Compare fares, time and stops. Let your travel preferences guide the ranking.</p></div>
+    <button class="sample-search" type="button" onclick="runSampleSearch()">Try sample flights</button>
+  </section>
+  <div class="test-notice" role="note"><strong>Test booking only.</strong> Flight searches use configured providers; checkout is a sandbox. Use fictional passenger details, never real identity or payment information.</div>
   <section class="hero-search">
     <div class="hero-search-inner">
 
@@ -357,7 +375,7 @@ canvas{display:block;}
   <select id="tripType" onchange="handleTripTypeChange()">
     <option value="oneway">One Way</option>
     <option value="roundtrip">Round Trip</option>
-    <option value="multi">Multi City</option>
+    <option value="multi" disabled>Multi-city (not available yet)</option>
   </select>
 </div>
 <div class="field-group" id="departGroup">
@@ -367,17 +385,17 @@ canvas{display:block;}
 
 <script>
   document.getElementById("depdate").value = 
-    new Date().toISOString().split("T")[0];
+    SkyOptiqCore.localDateISO();
 </script>
 
 <div class="field-group" id="returnGroup" style="display:none;">
   <label>Return</label>
-  <input type="date" id="retdate" value="2026-04-25">
+  <input type="date" id="retdate" >
 </div>
 
 <div class="field-group" id="multiSecondDepartGroup" style="display:none;">
   <label>2nd Depart</label>
-  <input type="date" id="multiDepdate2" value="2026-04-25">
+  <input type="date" id="multiDepdate2" >
 </div>
       <div class="field-group">
         <label>Class</label>
@@ -389,22 +407,22 @@ canvas{display:block;}
       </div>
       <div class="field-group">
   <label>Pax</label>
-  <input type="number" id="pax" min="1" value="1">
+  <input type="number" id="pax" min="1" max="9" step="1" value="1">
 </div>
 
       <button class="hero-search-btn" id="searchBtn" onclick="startSearch()">
-        <span class="icon">⟳</span><span class="spin">↻</span> Search All Sources
+        <span class="icon">⟳</span><span class="spin">↻</span> Search fares
       </button>
-      <button class="hero-search-btn" type="button" onclick="runDuffelTransactionalSearch()" style="background:#0f766e;min-width:180px">✈ Bookable Flights</button>
+      <button class="hero-search-btn" type="button" onclick="runDuffelTransactionalSearch()" style="background:#0f766e;min-width:180px">✈ Test booking offers</button>
     </div>
   </section>
 
-  <section class="ai-search-wrap" aria-label="SkyBas AI travel search">
+  <section class="ai-search-wrap" aria-label="SkyOptiq AI travel search">
     <div class="ai-search-card">
       <div class="ai-search-head">
         <div>
-          <div class="ai-search-title"><span class="ai-badge">AI</span> Ask SkyBas</div>
-          <div class="ai-search-sub">Search flights in plain language.</div>
+          <div class="ai-search-title"><span class="ai-badge">AI</span> Ask SkyOptiq</div>
+          <div class="ai-search-sub">Search flights in plain language. Prompts may be sent to configured AI and travel providers; your conversation is saved in this browser. Do not include private identity information.</div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
           
@@ -477,7 +495,7 @@ canvas{display:block;}
       </div>
       <div id="loadingState" style="display:none;">
         <div class="loading-bar">
-          Querying FastAPI backend…
+          Checking flight provider…
           <div style="font-size:12px;color:var(--text3);margin-top:4px;">Fetching &amp; scoring results</div>
           <div class="loading-dots"><span></span><span></span><span></span></div>
         </div>
@@ -529,7 +547,7 @@ canvas{display:block;}
 
 
 <div id="bookingModal" class="booking-modal" aria-hidden="true"><div class="booking-backdrop" onclick="closeBookingModal()"></div><div class="booking-panel">
-<div class="booking-head"><h2>SkyBas Checkout <span style="font-size:11px;color:var(--green);font-family:'Space Mono',monospace">DUFFEL TEST MODE</span></h2><button class="flight-modal-close" onclick="closeBookingModal()">✕</button></div>
+<div class="booking-head"><h2>SkyOptiq Checkout <span style="font-size:11px;color:var(--green);font-family:'Space Mono',monospace">DUFFEL TEST MODE</span></h2><button class="flight-modal-close" onclick="closeBookingModal()">✕</button></div>
 <div class="booking-body" id="bookingBody"></div></div></div>
 
 <div id="skyopt-toast" style="opacity:0;">Trip saved!</div>
@@ -538,8 +556,8 @@ canvas{display:block;}
   <div class="footer-inner">
     <div class="footer-brand">
       <div class="footer-logo">
-        <div class="footer-logo-icon">✈</div>
-        <div class="footer-logo-text">Sky<span>Bas</span></div>
+        <img class="footer-logo-icon nocbridge-logo" src="logo.png" alt="NocBridge"/>
+        <div class="footer-logo-text">Sky<span>Optiq</span></div>
       </div>
       <p class="footer-copy">Flight search, trip saving, and analytics in one clean dashboard.</p>
     </div>
@@ -552,38 +570,43 @@ canvas{display:block;}
       </div>
       <div class="footer-column">
         <h4>Data</h4>
-        <span>FastAPI Backend</span><span>SerpAPI Flights</span><span>Local Trip Storage</span>
+        <span>Cloudflare Workers · D1</span><span>SerpAPI Flights</span><span>Local saved flights</span>
       </div>
       <div class="footer-column">
         <h4>Status</h4>
-        <span class="footer-status"><span class="footer-status-dot"></span>Live Search Ready</span>
-        <span>Frontend + API Connected</span>
+        <span class="footer-status">Provider services subject to availability</span>
+        <span>Test booking only</span>
       </div>
     </div>
   </div>
   <div class="footer-bottom">
-    <span>© 2026 SkyBas</span>
-    <span>BAS — Blessing A. Sithole</span>
+    <span>© 2026 SkyOptiq</span>
+    <span>Built by Blessing A. Sithole · <a href="https://nocbridge.com/" target="_blank" rel="noopener">NocBridge</a></span>
   </div>
 </footer>
 
 <script>
-const BACKEND_URL = 'https://skyoptiq-2.onrender.com';
+const BACKEND_URL = String(window.SKYOPTIQ_CONFIG?.backendUrl || "").replace(/\/$/,"");
+let sampleMode = false;
+let roundTripView = false;
+let checkoutBusy = false;
 
 let DUFFEL_BOOKING_OFFER=null;
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtMoney(v,c='USD'){try{return new Intl.NumberFormat('en-US',{style:'currency',currency:c||'USD'}).format(Number(v||0))}catch(e){return '$'+Number(v||0).toFixed(2)}}
-function closeBookingModal(){const m=document.getElementById('bookingModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');}
+function closeBookingModal(){if(checkoutBusy)return;const m=document.getElementById('bookingModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');document.getElementById('bookingBody').textContent='';window.DUFFEL_PENDING_PASSENGERS=[];DUFFEL_BOOKING_OFFER=null;}
 function bookingSummaryHtml(f){return `<div class="booking-summary"><div class="booking-summary-grid"><div><div class="booking-k">Airline</div><div class="booking-v">${escHtml(f.airline)}</div></div><div><div class="booking-k">Route</div><div class="booking-v">${escHtml(f.origin_iata||'')} → ${escHtml(f.destination_iata||'')}</div></div><div><div class="booking-k">Stops</div><div class="booking-v">${Number(f.stops||0)===0?'Nonstop':escHtml(f.stops)+' stop(s)'}</div></div><div><div class="booking-k">Current total</div><div class="booking-v">${fmtMoney(f.price,f.currency)}</div></div></div></div>`;}
 async function openDuffelCheckoutById(offerId){
- const m=document.getElementById('bookingModal'),b=document.getElementById('bookingBody');m.classList.add('open');m.setAttribute('aria-hidden','false');b.innerHTML='<div class="loading-bar">Refreshing live offer and price…</div>';
+ if(checkoutBusy||!SkyOptiqCore.validOfferId(offerId))return;
+ window.DUFFEL_PENDING_PASSENGERS=[];DUFFEL_BOOKING_OFFER=null;
+ const m=document.getElementById('bookingModal'),b=document.getElementById('bookingBody');m.classList.add('open');m.setAttribute('aria-hidden','false');b.innerHTML='<div class="loading-bar">Refreshing test offer and price…</div>';
  try{const r=await fetch(`${BACKEND_URL}/api/v1/duffel/offers/${encodeURIComponent(offerId)}`),d=await r.json();if(!r.ok)throw new Error(d.detail||'Offer unavailable');DUFFEL_BOOKING_OFFER=d.offer;renderPassengerCheckout(d.offer)}
  catch(e){b.innerHTML=`<div class="message-box"><strong>Could not continue to checkout.</strong><br>${escHtml(e.message)}<br><br>Search again for a fresh offer.</div>`}
 }
 function renderPassengerCheckout(f){
  const ps=Array.isArray(f.passengers)?f.passengers:[];
  const cards=ps.map((p,i)=>`<div class="passenger-card" data-passenger-id="${escHtml(p.id)}"><h3>Passenger ${i+1}</h3><div class="booking-fields"><div class="booking-field"><label>Title</label><select class="p-title"><option value="mr">Mr</option><option value="ms">Ms</option><option value="mrs">Mrs</option><option value="miss">Miss</option><option value="dr">Dr</option></select></div><div class="booking-field"><label>Gender</label><select class="p-gender"><option value="m">Male</option><option value="f">Female</option></select></div><div class="booking-field"><label>Given name</label><input class="p-given"></div><div class="booking-field"><label>Family name</label><input class="p-family"></div><div class="booking-field"><label>Date of birth</label><input class="p-dob" type="date"></div><div class="booking-field"><label>Email</label><input class="p-email" type="email"></div><div class="booking-field"><label>Phone (+16035551234)</label><input class="p-phone" type="tel"></div></div></div>`).join('');
- document.getElementById('bookingBody').innerHTML=`<div class="booking-steps"><span class="booking-step active">1 Passenger details</span><span class="booking-step">2 Review</span><span class="booking-step">3 Test booking</span><span class="booking-step">4 Confirmation</span></div>${bookingSummaryHtml(f)}<div class="booking-alert">Test mode only. No real ticket or real card charge will be created.</div>${cards}<div class="booking-actions"><button class="booking-secondary" onclick="closeBookingModal()">Cancel</button><button class="booking-primary" onclick="reviewDuffelBooking()">Review booking</button></div>`;
+ document.getElementById('bookingBody').innerHTML=`<div class="booking-steps"><span class="booking-step active">1 Passenger details</span><span class="booking-step">2 Review</span><span class="booking-step">3 Test booking</span><span class="booking-step">4 Confirmation</span></div>${bookingSummaryHtml(f)}<div class="booking-alert">Test mode only. Use fictional passenger details; no real ticket or real card charge will be created.</div>${cards}<div class="booking-actions"><button class="booking-secondary" onclick="closeBookingModal()">Cancel</button><button class="booking-primary" onclick="reviewDuffelBooking()">Review booking</button></div>`;
 }
 function collectDuffelPassengers(){return [...document.querySelectorAll('.passenger-card')].map(c=>({id:c.dataset.passengerId,given_name:c.querySelector('.p-given').value.trim(),family_name:c.querySelector('.p-family').value.trim(),born_on:c.querySelector('.p-dob').value,gender:c.querySelector('.p-gender').value,title:c.querySelector('.p-title').value,email:c.querySelector('.p-email').value.trim()||null,phone_number:c.querySelector('.p-phone').value.trim()||null}));}
 function reviewDuffelBooking(){
@@ -591,15 +614,18 @@ function reviewDuffelBooking(){
  document.getElementById('bookingBody').innerHTML=`<div class="booking-steps"><span class="booking-step">1 Passenger details</span><span class="booking-step active">2 Review</span><span class="booking-step">3 Test booking</span><span class="booking-step">4 Confirmation</span></div>${bookingSummaryHtml(f)}<div class="detail-block"><div class="detail-block-title">Passengers</div>${ps.map(p=>`<div><strong>${escHtml(p.given_name)} ${escHtml(p.family_name)}</strong> · DOB ${escHtml(p.born_on)}</div>`).join('')}</div><div class="booking-alert">Continuing creates a Duffel TEST order using the test balance. This is not a real purchase.</div><div class="booking-actions"><button class="booking-secondary" onclick="renderPassengerCheckout(DUFFEL_BOOKING_OFFER)">Back</button><button id="testBookBtn" class="booking-primary" onclick="createDuffelTestOrder()">Create test booking</button></div>`;
 }
 async function createDuffelTestOrder(){
- const btn=document.getElementById('testBookBtn');btn.disabled=true;btn.textContent='Creating test booking…';
+ if(checkoutBusy||!DUFFEL_BOOKING_OFFER)return;checkoutBusy=true;const btn=document.getElementById('testBookBtn');btn.disabled=true;btn.textContent='Creating test booking…';
  try{const r=await fetch(`${BACKEND_URL}/api/v1/duffel/orders/test`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offer_id:DUFFEL_BOOKING_OFFER.offer_id,passengers:window.DUFFEL_PENDING_PASSENGERS||[]})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Test booking failed');
- try{const a=JSON.parse(localStorage.getItem('skyopt_duffel_test_orders')||'[]');a.unshift({saved_at:new Date().toISOString(),booking_id:d.booking_id,manage_token:d.manage_token,order_id:d.order_id,booking_reference:d.booking_reference,total_amount:d.total_amount,total_currency:d.total_currency,offer:DUFFEL_BOOKING_OFFER});localStorage.setItem('skyopt_duffel_test_orders',JSON.stringify(a.slice(0,20)))}catch(_){}
+ try{const a=JSON.parse(localStorage.getItem('skyopt_duffel_test_orders')||'[]');a.unshift({saved_at:new Date().toISOString(),booking_id:d.booking_id,manage_token:d.manage_token,order_id:d.order_id,booking_reference:d.booking_reference,total_amount:d.total_amount,total_currency:d.total_currency});localStorage.setItem('skyopt_duffel_test_orders',JSON.stringify(a.slice(0,20)))}catch(_){}
  document.getElementById('bookingBody').innerHTML=`<div class="booking-steps"><span class="booking-step">1 Passenger details</span><span class="booking-step">2 Review</span><span class="booking-step">3 Test booking</span><span class="booking-step active">4 Confirmation</span></div><div class="booking-success"><div style="font-size:30px">✓</div><h2>Test booking confirmed</h2><div class="booking-ref">${escHtml(d.booking_reference||'CONFIRMED')}</div><div>Order ${escHtml(d.order_id||'')}</div><div style="margin-top:8px;font-weight:700">${fmtMoney(d.total_amount,d.total_currency)}</div></div>${bookingSummaryHtml(DUFFEL_BOOKING_OFFER)}<div class="booking-alert">Duffel TEST MODE: this is not a real airline ticket.</div><div class="booking-actions"><button class="booking-primary" onclick="closeBookingModal();switchView('trips',document.querySelectorAll('.nav-link')[1])">View My Trips</button></div>`}
- catch(e){btn.disabled=false;btn.textContent='Create test booking';alert(e.message)}
+ catch(e){btn.textContent='Check test booking status';alert(e.message+' Do not resubmit automatically. Review the Duffel test dashboard if the result is uncertain.')}finally{checkoutBusy=false;window.DUFFEL_PENDING_PASSENGERS=[];}
 }
 async function runDuffelTransactionalSearch(){
+ if(!BACKEND_URL){alert("Sample mode only. Configure a backend to search test offers.");return;}
  const origin=getIATA('from'),destination=getIATA('to'),depart=document.getElementById('depdate').value,trip=document.getElementById('tripType').value,ret=trip==='roundtrip'?document.getElementById('retdate').value:null;
  if(!origin||!destination||!depart){alert('Choose From, To, and departure date first.');return}
+ if(origin===destination||depart<SkyOptiqCore.localDateISO()||(trip==='roundtrip'&&(!ret||ret<depart))||trip==='multi'){alert('Choose different airports and valid upcoming travel dates.');return;}
+ sampleMode=false;roundTripView=trip==='roundtrip';
  const loading=document.getElementById('loadingState');loading.style.display='block';
  try{const r=await fetch(`${BACKEND_URL}/api/v1/duffel/search`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin,destination,depart_date:depart,return_date:ret||null,cabin:document.getElementById('cabin').value,passengers:Number(document.getElementById('pax').value||1),max_connections:1})});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Duffel search failed');FLIGHTS_DB=normalizeFlights(d.flights||[]);const ranked=calcScores(FLIGHTS_DB);renderFlights(ranked);updateStats(ranked);updateInsight(ranked);document.getElementById('routeTitle').textContent=`${origin} → ${destination} · Bookable`;document.getElementById('resultsMetaText').textContent=`${ranked.length} live Duffel test offers · Select & Checkout`}
  catch(e){document.getElementById('flightResults').innerHTML=`<div class="message-box"><strong>Duffel search failed.</strong><br>${escHtml(e.message)}</div>`}finally{loading.style.display='none'}
@@ -1022,7 +1048,7 @@ function getIATA(f){
 
 let FLIGHTS_DB=[];
 let sortMode='score';
-let savedTrips=JSON.parse(localStorage.getItem('skyopt_trips')||'[]');
+let savedTrips=[];try{const stored=JSON.parse(localStorage.getItem('skyopt_trips')||'[]');if(Array.isArray(stored))savedTrips=stored;}catch(_){}
 
 const AIRLINE_META={
   'japan airlines':{logo:'JL',color:'#e60026'},
@@ -1172,7 +1198,7 @@ function normalizeFlights(flights){
       carbonEmissions:f.carbon_emissions||null,
       layovers:f.layovers||[],
       legs:f.legs||[],
-      offer_id:f.offer_id||null,
+      offer_id:SkyOptiqCore.validOfferId(f.offer_id)?f.offer_id:null,
       expires_at:f.expires_at||null,
       currency:f.currency||'USD',
       origin_iata:f.origin_iata||null,
@@ -1186,27 +1212,16 @@ function normalizeFlights(flights){
 }
 
 function calcScores(fl){
-  if(!fl.length)return[];
-  const wP=+document.getElementById('wPrice').value/100;
-  const wS=+document.getElementById('wStops').value/100;
-  const wD=+document.getElementById('wDuration').value/100;
-  const ps=fl.map(f=>f.price),ss=fl.map(f=>f.stops),ds=fl.map(f=>f.duration);
-  const[mnP,mxP]=[Math.min(...ps),Math.max(...ps)];
-  const[mnS,mxS]=[Math.min(...ss),Math.max(...ss)];
-  const[mnD,mxD]=[Math.min(...ds),Math.max(...ds)];
-  return fl.map(f=>{
-    const nP=(f.price-mnP)/(mxP-mnP||1),nS=(f.stops-mnS)/(mxS-mnS||1),nD=(f.duration-mnD)/(mxD-mnD||1);
-    return{...f,score:+((10-(nP*wP+nS*wS+nD*wD)*10).toFixed(1)),nP,nS,nD};
-  });
+  return SkyOptiqCore.scoreFlights(fl,['wPrice','wStops','wDuration'].map(id=>document.getElementById(id).value));
 }
 function sortFlights(fl){const fn={score:(a,b)=>b.score-a.score,price:(a,b)=>a.price-b.price,duration:(a,b)=>a.duration-b.duration,stops:(a,b)=>a.stops-b.stops};return[...fl].sort(fn[sortMode]);}
 function setSortMode(m,btn){sortMode=m;document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');recalcScores();}
 function updateWeight(id){document.getElementById(id+'-val').textContent=document.getElementById(id).value+'%';}
 
-function srcBadge(s){return`<span class="source-badge">${{serp:'Google Flights',amadeus:'Amadeus',sky:'Skyscanner'}[s]||s}</span>`;}
+function srcBadge(s){return`<span class="source-badge">${escHtml({serp:'Google Flights',duffel:'Duffel test',demo:'Fictional sample'}[s]||s)}</span>`;}
 function stopLbl(n){if(n===0)return'<span class="route-stop stop-nonstop">Nonstop</span>';if(n===1)return'<span class="route-stop stop-one">1 stop</span>';return`<span class="route-stop stop-two">${n} stops</span>`;}
 function scCls(s){return s>=8.5?'score-high':s>=7?'score-med':'score-low';}
-function logoHtml(f){return f.logoUrl?`<img src="${f.logoUrl}" alt="${f.airline}" style="width:24px;height:24px;object-fit:contain;">`:f.logo;}
+function logoHtml(f){const url=SkyOptiqCore.safeImageURL(f.logoUrl);return url?`<img src="${escHtml(url)}" alt="${escHtml(f.airline)}" style="width:24px;height:24px;object-fit:contain;">`:escHtml(f.logo);}
 
 function renderFlights(fl){
   const el=document.getElementById('flightResults');
@@ -1217,23 +1232,23 @@ function renderFlights(fl){
       <div class="card-inner">
         <div class="airline-info">
           <div class="airline-logo">${logoHtml(f)}</div>
-          <div><div class="airline-name">${f.airline}</div><div class="flight-code">${f.code}</div>${srcBadge(f.source)}</div>
+          <div><div class="airline-name">${escHtml(f.airline)}</div><div class="flight-code">${escHtml(f.code)}</div>${srcBadge(f.source)}</div>
         </div>
         <div class="route-visual">
-          <div class="airport-block"><div class="airport-time">${f.dep}</div><div class="airport-code">${frm}</div></div>
+          <div class="airport-block"><div class="airport-time">${escHtml(f.dep)}</div><div class="airport-code">${escHtml(f.originIata||f.origin_iata||frm)}</div></div>
           <div class="route-line">
             <div class="route-duration">${fmtDur(f.duration)}</div>
             <div class="route-track"><span class="route-plane">✈</span></div>
             ${stopLbl(f.stops)}
           </div>
-          <div class="airport-block"><div class="airport-time">${f.arr}</div><div class="airport-code">${to}</div></div>
+          <div class="airport-block"><div class="airport-time">${escHtml(f.arr)}</div><div class="airport-code">${escHtml(f.destinationIata||f.destination_iata||to)}</div></div>
         </div>
         <div class="score-col"><div class="score-ring ${scCls(f.score)}">${f.score}</div><div style="font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;">score</div></div>
         <div class="price-col">
-          <div class="price-main">$${f.price}</div><div class="price-per">per person</div>
-          ${f.source==='duffel'
- ? `<button class="duffel-book-btn" onclick="event.stopPropagation();openDuffelCheckoutById('${f.offer_id}')">Select & Checkout</button>`
- : `<button class="select-btn" onclick="event.stopPropagation();saveTrip(${f.id})">${i===0?'Book Now':'Save Trip'}</button>`}
+          <div class="price-main">${fmtMoney(f.price,f.currency)}</div><div class="price-per">${f.source==='duffel'?'test offer total':f.source==='demo'?'illustrative fare':'provider-reported fare'}</div>
+          ${f.source==='demo'?'':f.source==='duffel'&&SkyOptiqCore.validOfferId(f.offer_id)
+ ? `<button class="duffel-book-btn" onclick="event.stopPropagation();openDuffelCheckoutById('${f.offer_id}')">Test checkout</button>`
+ : `<button class="select-btn" onclick="event.stopPropagation();saveTrip(${f.id})">Save Flight</button>`}
         </div>
       </div>
       <div class="score-breakdown">
@@ -1256,10 +1271,10 @@ function updateStats(fl){
   }
   const ps=fl.map(f=>f.price),ds=fl.map(f=>f.duration).filter(d=>d>0);
   document.getElementById('statCount').textContent=fl.length;
-  document.getElementById('statLow').textContent='$'+Math.min(...ps);
+  document.getElementById('statLow').textContent=fmtMoney(Math.min(...ps),fl[0].currency||'USD');
   document.getElementById('statScore').textContent=Math.max(...fl.map(f=>f.score)).toFixed(1);
   document.getElementById('statDur').textContent=ds.length?fmtDur(Math.round(ds.reduce((a,b)=>a+b,0)/ds.length)):'—';
-  document.getElementById('resultsMetaText').textContent=`${fl.length} flights · FastAPI backend`;
+  document.getElementById('resultsMetaText').textContent=sampleMode?'Fictional sample fares — no provider request':`${fl.length} options · ${roundTripView?'Check the full return itinerary before booking.':'Provider-reported fares'}`;
 }
 
 function updateInsight(fl){
@@ -1268,7 +1283,7 @@ function updateInsight(fl){
   const best=fl.reduce((a,b)=>a.score>b.score?a:b);
   const cheap=fl.reduce((a,b)=>a.price<b.price?a:b);
   const diff=Math.abs(best.price-cheap.price);
-  box.innerHTML=`<strong>Optimizer:</strong> Best overall is <strong>${best.airline}</strong> ($${best.price}, score <strong>${best.score}</strong>).${diff>0?` Cheapest differs by <strong>$${diff}</strong> but scores lower.`:''}`;
+  box.innerHTML=`<strong>Optimizer:</strong> Best overall is <strong>${escHtml(best.airline)}</strong> (${fmtMoney(best.price,best.currency)}, score <strong>${best.score}</strong>).${diff>0?` Cheapest differs by <strong>$${diff}</strong> but scores lower.`:''}`;
 }
 
 function recalcScores(){
@@ -1279,6 +1294,7 @@ function recalcScores(){
 }
 
 async function startSearch(){
+  if(!BACKEND_URL){runSampleSearch();return;}
   const from = getIATA('from');
   const to = getIATA('to');
   const depdate = document.getElementById('depdate').value;
@@ -1302,11 +1318,13 @@ async function startSearch(){
     return;
   }
 
-  if(tripType === 'multi' && !multiDepdate2){
-    alert('Please select the second departure date.');
+  if(tripType === 'multi'){
+    alert('Multi-city search is not available yet.');
     return;
   }
 
+  if(from===to||depdate<SkyOptiqCore.localDateISO()||(tripType==='roundtrip'&&retdate<depdate)){alert('Choose different airports and valid upcoming travel dates.');return;}
+  sampleMode=false;roundTripView=tripType==='roundtrip';
   const dl = new Date(depdate + 'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
   document.getElementById('routeTitle').textContent = `${from} → ${to} · ${dl}`;
   document.getElementById('resultsMetaText').textContent = 'Fetching…';
@@ -1358,17 +1376,17 @@ async function startSearch(){
     updateStats([]);
     updateInsight([]);
     document.getElementById('flightResults').innerHTML =
-      `<div class="message-box" style="border-color:#fecaca;color:#b91c1c;"><strong>Backend error:</strong> ${err.message}<br><span style="font-size:12px;color:var(--text3);">Make sure FastAPI is running at ${BACKEND_URL}</span></div>`;
+      `<div class="message-box" style="border-color:#fecaca;color:#b91c1c;"><strong>Backend error:</strong> ${escHtml(err.message)}<br><span style="font-size:12px;color:var(--text3);">Check provider configuration, or use Try sample flights.</span></div>`;
   }finally{
     btn.classList.remove('loading');
     document.getElementById('loadingState').style.display = 'none';
   }
 }
 
-function saveTL(){localStorage.setItem('skyopt_trips',JSON.stringify(savedTrips));}
+function saveTL(){try{localStorage.setItem('skyopt_trips',JSON.stringify(savedTrips));}catch(_){showToast('Storage unavailable on this device.');}}
 function saveTrip(id){
-  const f=FLIGHTS_DB.find(x=>x.id===id);if(!f)return;
-  const from=getIATA('from'),to=getIATA('to'),dep=document.getElementById('depdate').value;
+  const f=FLIGHTS_DB.find(x=>x.id===id);if(!f||f.source==='demo')return;
+  const from=f.originIata||f.origin_iata||getIATA('from'),to=f.destinationIata||f.destination_iata||getIATA('to'),dep=document.getElementById('depdate').value;
   if(!savedTrips.some(t=>t.airline===f.airline&&t.dep===f.dep&&t.price===f.price&&t.from===from)){
     savedTrips.unshift({...f,from,to,depdate:dep,savedAt:new Date().toLocaleString()});
     saveTL();showToast('✈ Trip saved!');
@@ -1378,12 +1396,13 @@ function saveTrip(id){
 function removeTrip(i){savedTrips.splice(i,1);saveTL();renderTrips();renderAnalytics();}
 
 function getBookedTripKeys(){
+  if(!BACKEND_URL)return [];
   try{return JSON.parse(localStorage.getItem('skyopt_duffel_test_orders')||'[]').filter(x=>x.booking_id&&x.manage_token)}catch(_){return[]}
 }
 function fmtTripDate(v){if(!v)return '—';try{return new Date(v).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}catch(_){return String(v)}}
 async function fetchSkyOptBooking(k,refresh=false){
   const action=refresh?'/refresh':'';
-  const r=await fetch(`${BACKEND_URL}/api/v1/bookings/${encodeURIComponent(k.booking_id)}${action}?manage_token=${encodeURIComponent(k.manage_token)}`);
+  const r=await fetch(`${BACKEND_URL}/api/v1/bookings/${encodeURIComponent(k.booking_id)}${action}`,{method:refresh?'POST':'GET',headers:{'X-Booking-Token':k.manage_token},cache:'no-store'});
   const d=await r.json();if(!r.ok)throw new Error(d.detail||'Could not load booking');return d.booking;
 }
 function bookedTripCard(b,k){
@@ -1419,15 +1438,15 @@ function renderTrips(){
     <div class="flight-card" style="margin-bottom:12px;">
       <div class="card-inner">
         <div class="airline-info"><div class="airline-logo">${logoHtml(t)}</div>
-          <div><div class="airline-name">${t.airline}</div><div class="flight-code">${t.code}</div><span class="source-badge">Saved</span></div>
+          <div><div class="airline-name">${escHtml(t.airline)}</div><div class="flight-code">${escHtml(t.code)}</div><span class="source-badge">Saved</span></div>
         </div>
         <div class="route-visual">
-          <div class="airport-block"><div class="airport-time">${t.dep}</div><div class="airport-code">${t.from||'ORG'}</div></div>
+          <div class="airport-block"><div class="airport-time">${escHtml(t.dep)}</div><div class="airport-code">${t.from||'ORG'}</div></div>
           <div class="route-line"><div class="route-duration">${fmtDur(t.duration)}</div><div class="route-track"><span class="route-plane">✈</span></div>${stopLbl(t.stops)}</div>
-          <div class="airport-block"><div class="airport-time">${t.arr}</div><div class="airport-code">${t.to||'DST'}</div></div>
+          <div class="airport-block"><div class="airport-time">${escHtml(t.arr)}</div><div class="airport-code">${t.to||'DST'}</div></div>
         </div>
         <div class="score-col"><div class="score-ring ${scCls(t.score||8)}">${t.score||'—'}</div><div style="font-size:9px;color:var(--text3);font-family:'Space Mono',monospace;">saved</div></div>
-        <div class="price-col"><div class="price-main">$${t.price}</div><div class="price-per">${t.savedAt}</div><button class="select-btn" onclick="removeTrip(${i})">Remove</button></div>
+        <div class="price-col"><div class="price-main">$${t.price}</div><div class="price-per">${escHtml(t.savedAt)}</div><button class="select-btn" onclick="removeTrip(${i})">Remove</button></div>
       </div>
     </div>`).join('');
 }
@@ -1447,7 +1466,7 @@ function renderAnalytics(){
   }
   const ch=trips.reduce((a,b)=>+a.price<+b.price?a:b);
   const fst=trips.reduce((a,b)=>+a.duration<+b.duration?a:b);
-  document.getElementById('analyticsSummary').innerHTML=`${trips.length} saved trip${trips.length>1?'s':''}. Cheapest: <strong>${ch.airline}</strong> at <strong>$${ch.price}</strong>. Fastest: <strong>${fst.airline}</strong> at <strong>${fmtDur(fst.duration)}</strong>.`;
+  document.getElementById('analyticsSummary').innerHTML=`${trips.length} saved trip${trips.length>1?'s':''}. Cheapest: <strong>${escHtml(ch.airline)}</strong> at <strong>$${ch.price}</strong>. Fastest: <strong>${escHtml(fst.airline)}</strong> at <strong>${fmtDur(fst.duration)}</strong>.`;
   document.getElementById('analyticsTableWrap').innerHTML=`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="border-bottom:1px solid var(--border);">
     <th style="padding:8px 6px;text-align:left;color:var(--text3);font-weight:500;">Airline</th>
     <th style="padding:8px 6px;text-align:left;color:var(--text3);font-weight:500;">Route</th>
@@ -1455,8 +1474,8 @@ function renderAnalytics(){
     <th style="padding:8px 6px;text-align:center;color:var(--text3);font-weight:500;">Stops</th>
     <th style="padding:8px 6px;text-align:right;color:var(--text3);font-weight:500;">Duration</th>
     </tr></thead><tbody>${trips.map(t=>`<tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:8px 6px;">${t.airline}</td>
-      <td style="padding:8px 6px;color:var(--text2);">${t.from||'?'}→${t.to||'?'}</td>
+      <td style="padding:8px 6px;">${escHtml(t.airline)}</td>
+      <td style="padding:8px 6px;color:var(--text2);">${escHtml(t.from||'?')}→${escHtml(t.to||'?')}</td>
       <td style="padding:8px 6px;text-align:right;font-family:'Space Mono',monospace;">$${t.price}</td>
       <td style="padding:8px 6px;text-align:center;">${t.stops}</td>
       <td style="padding:8px 6px;text-align:right;color:var(--text2);">${fmtDur(t.duration)}</td>
@@ -1500,32 +1519,32 @@ function openModal(id){
   const f=FLIGHTS_DB.find(x=>x.id===id);if(!f)return;
   document.getElementById('flightDetailTitle').textContent=`${f.airline} — $${f.price}`;
   const layH=f.layovers.length
-    ?f.layovers.map((l,i)=>`<div class="detail-block"><div class="detail-block-title">Layover ${i+1}</div><div style="font-size:13px;color:var(--text2);">${l.name||'—'}${l.id?` (${l.id})`:''} · ${l.duration?fmtDur(l.duration):'—'}${l.overnight?' · Overnight':''}</div></div>`).join('')
+    ?f.layovers.map((l,i)=>`<div class="detail-block"><div class="detail-block-title">Layover ${i+1}</div><div style="font-size:13px;color:var(--text2);">${escHtml(l.name||'—')}${l.id?` (${escHtml(l.id)})`:''} · ${l.duration?fmtDur(l.duration):'—'}${l.overnight?' · Overnight':''}</div></div>`).join('')
     :'<div class="detail-block"><div class="detail-block-title">Layovers</div><div style="font-size:13px;color:var(--text3);">Nonstop or no layover data.</div></div>';
   const legH=f.legs.length
     ?f.legs.map((lg,i)=>`<div class="detail-leg"><div class="detail-leg-header">Segment ${i+1}</div>
       <div class="detail-grid">
-        <div><strong>Airline</strong> ${lg.airline||'—'}</div><div><strong>Flight #</strong> ${lg.flight_number||'—'}</div>
-        <div><strong>Aircraft</strong> ${lg.airplane||'—'}</div><div><strong>Class</strong> ${lg.travel_class||'—'}</div>
-        <div><strong>Duration</strong> ${fmtDur(lg.duration)}</div><div><strong>Legroom</strong> ${lg.legroom||'—'}</div>
+        <div><strong>Airline</strong> ${escHtml(lg.airline||'—')}</div><div><strong>Flight #</strong> ${escHtml(lg.flight_number||'—')}</div>
+        <div><strong>Aircraft</strong> ${escHtml(lg.airplane||'—')}</div><div><strong>Class</strong> ${escHtml(lg.travel_class||'—')}</div>
+        <div><strong>Duration</strong> ${fmtDur(lg.duration)}</div><div><strong>Legroom</strong> ${escHtml(lg.legroom||'—')}</div>
       </div>
       <div class="detail-route">
-        <div class="detail-airport-box"><div class="detail-time">${fmtDT((lg.departure_airport||{}).time)}</div><div class="detail-airport">${(lg.departure_airport||{}).name||'—'}${(lg.departure_airport||{}).id?` (${lg.departure_airport.id})`:''}</div></div>
+        <div class="detail-airport-box"><div class="detail-time">${escHtml(fmtDT((lg.departure_airport||{}).time))}</div><div class="detail-airport">${escHtml((lg.departure_airport||{}).name||'—')}${(lg.departure_airport||{}).id?` (${escHtml(lg.departure_airport.id)})`:''}</div></div>
         <div class="detail-arrow">→</div>
-        <div class="detail-airport-box"><div class="detail-time">${fmtDT((lg.arrival_airport||{}).time)}</div><div class="detail-airport">${(lg.arrival_airport||{}).name||'—'}${(lg.arrival_airport||{}).id?` (${lg.arrival_airport.id})`:''}</div></div>
+        <div class="detail-airport-box"><div class="detail-time">${escHtml(fmtDT((lg.arrival_airport||{}).time))}</div><div class="detail-airport">${escHtml((lg.arrival_airport||{}).name||'—')}${(lg.arrival_airport||{}).id?` (${escHtml(lg.arrival_airport.id)})`:''}</div></div>
       </div>
-      ${lg.extensions?.length?`<div class="detail-note">${lg.extensions.join(' · ')}</div>`:''}</div>`).join('')
+      ${lg.extensions?.length?`<div class="detail-note">${escHtml(lg.extensions.join(' · '))}</div>`:''}</div>`).join('')
     :'<div style="font-size:13px;color:var(--text3);">No segment details available.</div>';
   document.getElementById('flightDetailBody').innerHTML=`
     <div class="detail-summary">
-      <div class="detail-chip"><strong>Price</strong> $${f.price}</div>
+      <div class="detail-chip"><strong>Price</strong> ${fmtMoney(f.price,f.currency)}</div>
       <div class="detail-chip"><strong>Duration</strong> ${fmtDur(f.duration)}</div>
       <div class="detail-chip"><strong>Stops</strong> ${f.stops}</div>
-      <div class="detail-chip"><strong>Departs</strong> ${fmtDT(f.depRaw)}</div>
-      <div class="detail-chip"><strong>Arrives</strong> ${fmtDT(f.arrRaw)}</div>
-      ${f.fareName?`<div class="detail-chip"><strong>Fare</strong> ${f.fareName}</div>`:''}
+      <div class="detail-chip"><strong>Departs</strong> ${escHtml(fmtDT(f.depRaw))}</div>
+      <div class="detail-chip"><strong>Arrives</strong> ${escHtml(fmtDT(f.arrRaw))}</div>
+      ${f.fareName?`<div class="detail-chip"><strong>Fare</strong> ${escHtml(f.fareName)}</div>`:''}
     </div>
-    ${f.extensions?.length?`<div class="detail-block"><div class="detail-block-title">Fare Notes</div><div style="font-size:13px;color:var(--text2);">${f.extensions.join(' · ')}</div></div>`:''}
+    ${f.extensions?.length?`<div class="detail-block"><div class="detail-block-title">Fare Notes</div><div style="font-size:13px;color:var(--text2);">${escHtml(f.extensions.join(' · '))}</div></div>`:''}
     ${layH}
     <div class="detail-block"><div class="detail-block-title">Segments</div>${legH}</div>`;
   document.getElementById('flightDetailModal').style.display='block';
@@ -1643,7 +1662,7 @@ function restoreSkyOptSession(){
 }
 
 function clearSkyOptChat(){
-  if(!window.confirm('Delete this saved SkyBas conversation and start a new trip?'))return;
+  if(!window.confirm('Delete this saved SkyOptiq conversation and start a new trip?'))return;
 
   localStorage.removeItem(SKYOPT_CHAT_STORAGE_KEY);
   AI_STATE={
@@ -1692,7 +1711,7 @@ function updateAiConstraintNote(){
   if(AI_STATE.destination_city)parts.push(`Destination: ${AI_STATE.destination_city}`); else if(AI_STATE.destination_region)parts.push(`Destination: ${[...(AI_STATE.destination_preferences||[]),AI_STATE.destination_region].join(' ')}`);
   if(AI_STATE.date_start)parts.push(`Dates: ${AI_STATE.date_start}${AI_STATE.date_end?' – '+AI_STATE.date_end:''}`);
   if(AI_STATE.budget_usd)parts.push(`Budget: $${AI_STATE.budget_usd}`);
-  document.getElementById('aiConstraintNote').textContent=parts.length?parts.join(' · '):'Tell SkyBas what kind of trip you want. It will ask only for missing details.';
+  document.getElementById('aiConstraintNote').textContent=parts.length?parts.join(' · '):'Tell SkyOptiq what kind of trip you want. It will ask only for missing details.';
 }
 async function callSkyOptAI(message){
   const res=await fetch(`${BACKEND_URL}/api/v1/ai/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,state:AI_STATE})});
@@ -1741,7 +1760,7 @@ async function tryConcreteFlightSearch(){
   saveSkyOptSession();
 
   if(!FLIGHTS_DB.length){
-    addAiMessage('I understood the trip, but I did not find flights that match the current constraints. Try changing the dates, budget, stops, or destination preference.');
+    addAiMessage(data.message||'No matching flights. Try changing your constraints.');
     return true;
   }
 
@@ -1752,14 +1771,14 @@ async function tryConcreteFlightSearch(){
   if(best.originIata && AIRPORTS.some(a=>a.iata===best.originIata)) selectApt('from',best.originIata);
   if(best.destinationIata && AIRPORTS.some(a=>a.iata===best.destinationIata)) selectApt('to',best.destinationIata);
   if(AI_STATE.date_start)document.getElementById('depdate').value=AI_STATE.date_start;
-  const roundTrip=!!AI_STATE.date_end;
+  const roundTrip=!!AI_STATE.date_end;sampleMode=false;roundTripView=roundTrip;
   document.getElementById('tripType').value=roundTrip?'roundtrip':'oneway';handleTripTypeChange();
   if(roundTrip)document.getElementById('retdate').value=AI_STATE.date_end;
 
   const originLabel=AI_STATE.origin_text||AI_STATE.origin_zip||best.originIata;
   const destLabel=AI_STATE.destination_city||AI_STATE.destination_region||best.destinationCity||best.destinationIata;
   document.getElementById('routeTitle').textContent=`${originLabel} → ${destLabel}`;
-  document.getElementById('resultsMetaText').textContent=`SkyBas searched ${(data.searched_pairs||[]).length} route combination${(data.searched_pairs||[]).length===1?'':'s'}`;
+  document.getElementById('resultsMetaText').textContent=`SkyOptiq searched ${(data.searched_pairs||[]).length} route combination${(data.searched_pairs||[]).length===1?'':'s'}`;
 
   addAiMessage(`${data.message||'Search complete.'} I found ${ranked.length} matching option${ranked.length===1?'':'s'} and ranked them below. The current top result is ${best.originIata||''} → ${best.destinationIata||''} on ${best.airline} for $${best.price}.`);
   document.getElementById('flightResults')?.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1790,7 +1809,7 @@ function buildSimplePdf(lines){
   const maxLines=44;
   const pages=[];
   for(let i=0;i<lines.length;i+=maxLines)pages.push(lines.slice(i,i+maxLines));
-  if(!pages.length)pages.push(['SkyBas Trip Summary']);
+  if(!pages.length)pages.push(['SkyOptiq Trip Summary']);
 
   const objects=[];
   const add=obj=>{objects.push(obj);return objects.length;};
@@ -1847,7 +1866,7 @@ function downloadCurrentTripPdf(){
     : 'Not specified';
 
   const lines=[
-    'SkyBas - Flight Search Summary',
+    'SkyOptiq - Flight Search Summary',
     '',
     `Origin: ${origin}`,
     `Destination: ${destination}`,
@@ -1865,7 +1884,7 @@ function downloadCurrentTripPdf(){
     const dh=Math.floor(duration/60),dm=duration%60;
     lines.push(
       `${i+1}. ${f.airline||'Airline'} ${f.flightCode||f.flight_code||''}`.trim(),
-      `   ${f.originIata||''} to ${f.destinationIata||''} | $${f.price} per person | ${f.stops} stop${f.stops===1?'':'s'} | ${dh}h ${dm}m | score ${Number(f.score||0).toFixed(1)}`,
+      `   ${f.originIata||''} to ${f.destinationIata||''} | ${fmtMoney(f.price,f.currency)} provider fare | ${f.stops} stop${f.stops===1?'':'s'} | ${dh}h ${dm}m | score ${Number(f.score||0).toFixed(1)}`,
       `   Departure: ${f.depTime||f.dep_time||'N/A'} | Arrival: ${f.arrTime||f.arr_time||'N/A'}`,
       ''
     );
@@ -1881,7 +1900,7 @@ function downloadCurrentTripPdf(){
   const a=document.createElement('a');
   const destSlug=String(destination).replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Trip';
   a.href=url;
-  a.download=`SkyBas-${destSlug}-Trip-Summary.pdf`;
+  a.download=`SkyOptiq-${destSlug}-Trip-Summary.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -1892,6 +1911,7 @@ function downloadCurrentTripPdf(){
 }
 
 async function runAiSearch(){
+  if(!BACKEND_URL){addAiMessage("AI service is not configured in this preview. Try sample flights.");return;}
   const input=document.getElementById('aiPrompt');
   const btn=document.getElementById('aiSendBtn');
   const message=input.value.trim();
@@ -1926,7 +1946,7 @@ async function runAiSearch(){
     await tryConcreteFlightSearch();
 
   }catch(err){
-    console.error('SkyBas error:',err);
+    console.error('SkyOptiq error:',err);
 
     let message=err?.message||'Something went wrong.';
 
@@ -1935,14 +1955,14 @@ async function runAiSearch(){
       message.includes('credit_balance_exhausted')||
       message.includes('no credits remaining')
     ){
-      message='SkyBas is temporarily unavailable because the AI service has reached its usage limit.';
-    }else if(message.includes('OPENAI_API_KEY is missing')){
-      message="SkyBas isn't configured yet. The backend is missing its OpenAI API key.";
+      message='SkyOptiq is temporarily unavailable because the AI service has reached its usage limit.';
+    }else if(message.includes('OPENAI_API_KEY')){
+      message="SkyOptiq isn't configured yet. The backend needs an OpenAI API key and supported model.";
     }else if(message.includes('404')){
-      message="SkyBas's AI endpoint isn't deployed on the backend yet.";
+      message="SkyOptiq's AI endpoint isn't deployed on the backend yet.";
     }
 
-    addAiMessage(`SkyBas couldn't complete that request: ${message}`);
+    addAiMessage(`SkyOptiq couldn't complete that request: ${message}`);
   }finally{
     btn.disabled=false;
     btn.textContent='Send';
@@ -1953,6 +1973,30 @@ renderAnalytics();
 
 handleTripTypeChange();
 restoreSkyOptSession();
+
+// Sample results are not sourced from providers; no checkout or save actions.
+function runSampleSearch(){
+  sampleMode=true;roundTripView=false;
+  switchView('search',document.querySelectorAll('.nav-link')[0]);
+  const date=SkyOptiqCore.localDateISO(new Date(Date.now()+86400000*30));
+  document.getElementById('routeTitle').textContent='BOS → LHR · Fictional comparison';
+  FLIGHTS_DB=normalizeFlights([
+    {source:'demo',airline:'Sample Air',flight_code:'EX101',origin_iata:'BOS',destination_iata:'LHR',dep_time:date+'T09:00:00',arr_time:date+'T15:30:00',stops:0,duration:390,price:540},
+    {source:'demo',airline:'Sample Connect',flight_code:'EX202',origin_iata:'BOS',destination_iata:'LHR',dep_time:date+'T08:00:00',arr_time:date+'T17:15:00',stops:1,duration:555,price:399},
+    {source:'demo',airline:'Sample Express',flight_code:'EX303',origin_iata:'BOS',destination_iata:'LHR',dep_time:date+'T11:00:00',arr_time:date+'T17:45:00',stops:0,duration:405,price:465}
+  ]);
+  recalcScores();document.getElementById('resultsMetaText').textContent='Fictional sample — not real flights or prices';
+}
+(function setupNewTravelUI(){
+  const dep=document.getElementById('depdate'),ret=document.getElementById('retdate');
+  dep.min=SkyOptiqCore.localDateISO();
+  function syncDates(){ret.min=dep.value||dep.min;if(!ret.value||ret.value<ret.min)ret.value=ret.min;}
+  dep.addEventListener('change',syncDates);syncDates();
+  const state=document.getElementById('apiState');
+  if(!BACKEND_URL){state.textContent='Offline sample mode';return;}
+  const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),5000);
+  fetch(BACKEND_URL+'/api/v1/health',{signal:ac.signal,cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(data=>{state.textContent=!data.provider_requests_enabled?'Cloudflare connected · sample mode':data.serpapi_configured?'Search API connected':'Cloudflare connected · fares not configured';}).catch(()=>{state.textContent='Provider connection unavailable';}).finally(()=>clearTimeout(timer));
+})();
 </script>
 </body>
 </html>
