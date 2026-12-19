@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+python-dotenv
+httpx
+openai
+serpapi
+psycopg[binary]
