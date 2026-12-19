@@ -82,3 +82,4 @@ Before enabling external providers for public traffic, protect the API (e.g. Clo
 - Workers secrets: https://developers.cloudflare.com/workers/configuration/secrets/
 - Workers limits: https://developers.cloudflare.com/workers/platform/limits/
 - D1 pricing: https://developers.cloudflare.com/d1/platform/pricing/
+- Hosted on Cloudflare Workers with D1.
