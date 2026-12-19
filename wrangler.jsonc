@@ -16,12 +16,11 @@
       "migrations_dir": "migrations"
     }
   ],
- "vars": {
-  "ENABLE_PROVIDER_REQUESTS": "true",
-  "OPENAI_MODEL": "",
-  "SERP_DAILY_LIMIT": "5",
-  "AI_DAILY_LIMIT": "0",
-  "DUFFEL_DAILY_LIMIT": "0"
-}
-}
+  "vars": {
+    "ENABLE_PROVIDER_REQUESTS": "true",
+    "OPENAI_MODEL": "",
+    "SERP_DAILY_LIMIT": "5",
+    "AI_DAILY_LIMIT": "0",
+    "DUFFEL_DAILY_LIMIT": "0"
+  }
 }
