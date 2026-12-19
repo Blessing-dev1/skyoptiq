@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "skyoptiq-travel",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "809624f9-b890-45c3-9480-a4b6373f9584",
       "migrations_dir": "migrations"
     }
   ],
